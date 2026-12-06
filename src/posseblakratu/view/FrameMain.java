@@ -8,10 +8,16 @@ import com.formdev.flatlaf.extras.FlatSVGIcon;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Font;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import posseblakratu.component.GlassPaneOverlay;
+import posseblakratu.config.Koneksi;
 
 /**
  *
@@ -28,9 +34,19 @@ public final class FrameMain extends javax.swing.JFrame {
     private PanelPengguna panelPengguna;
     private PanelDiskon panelDiskon;
     private PanelLaporan panelLaporan;
-    
+
+    //overlay gelap yang muncul saat popup ditampilkan
+    private final GlassPaneOverlay overlay = new GlassPaneOverlay();
+
     //menyimpan role
     String role = FrameLogin.getRole();
+
+    /**
+     * Mengembalikan referensi overlay agar bisa dipakai PopupBayar dan PratinjauStruk
+     */
+    public GlassPaneOverlay getOverlay() {
+        return overlay;
+    }
 
 
     /**
@@ -46,7 +62,15 @@ public final class FrameMain extends javax.swing.JFrame {
         
         setHeaderUser();
         hakAkses();
+
+        //pasang overlay ke glass pane agar bisa menutupi seluruh jendela
+        setGlassPane(overlay);
+        overlay.setVisible(false);
         
+        loadHeader();
+      
+        FlatSVGIcon svg = new FlatSVGIcon("posseblakratu/icon/logopos.svg");
+        setIconImage(svg.getImage());
     }
     
     //membuat method hak akses
@@ -169,6 +193,35 @@ public final class FrameMain extends javax.swing.JFrame {
         lblSelamatDatang.setText(ucapan + ", " + user + "!");
     }
     
+        public void loadHeader() {
+
+        //query SQL untuk mengambil data pengaturan
+        String sql = "SELECT * FROM pengaturan LIMIT 1";
+
+        try {
+            //membuka koneksi ke database
+            Connection conn = Koneksi.konek();
+
+            //menyiapkan statement SQL
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            //menjalankan query dan menyimpan hasilnya
+            ResultSet rs = ps.executeQuery();
+
+            //jika data ditemukan, isi semua field form
+            if (rs.next()) {
+
+                //mengisi field nama toko dari database
+                lblToko.setText(rs.getString("nama_umkm"));
+
+                
+            }
+
+        } catch (SQLException sQLException) {
+            //menampilkan pesan error jika gagal mengambil data
+            JOptionPane.showMessageDialog(null, "gagal mengambil data!");
+        }
+    }
 
 
     /**
@@ -204,6 +257,7 @@ public final class FrameMain extends javax.swing.JFrame {
         contentPanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("POS System");
 
         headerPanel.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(204, 204, 204)));
         headerPanel.setPreferredSize(new java.awt.Dimension(1280, 80));
@@ -217,7 +271,7 @@ public final class FrameMain extends javax.swing.JFrame {
         containerTxtHeader.setBackground(new java.awt.Color(255, 255, 255));
         containerTxtHeader.setLayout(new java.awt.BorderLayout());
 
-        lblToko.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 20)); // NOI18N
+        lblToko.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
         lblToko.setForeground(new java.awt.Color(186, 27, 27));
         lblToko.setText("SEBLAK RATU");
         containerTxtHeader.add(lblToko, java.awt.BorderLayout.CENTER);
@@ -240,7 +294,7 @@ public final class FrameMain extends javax.swing.JFrame {
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
+                .addGap(16, 16, 16)
                 .addComponent(containerTxtHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
@@ -468,6 +522,7 @@ public final class FrameMain extends javax.swing.JFrame {
             panelTransaksi.pilihFilterSemua();
             panelTransaksi.loadMenu("Semua");
             panelTransaksi.loadTopping();
+            panelTransaksi.loadNamaLevel();
             panelTransaksi.updateDiskon();
             panelTransaksi.updateSubtotal();
         }
@@ -556,17 +611,20 @@ public final class FrameMain extends javax.swing.JFrame {
 
     private void btnSettingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSettingActionPerformed
         // TODO add your handling code here:
-        //simpan state window sebelum dispose
+        //simpan state window sebelum membuka frame pengaturan
         int windowState = getExtendedState();
         java.awt.Rectangle bounds = getBounds();
-        FramePengaturan framePengaturan = new FramePengaturan();
+
+        //pass referensi this agar FramePengaturan bisa memanggil loadHeader setelah simpan
+        FramePengaturan framePengaturan = new FramePengaturan(this);
         if (windowState == javax.swing.JFrame.MAXIMIZED_BOTH) {
             framePengaturan.setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         } else {
             framePengaturan.setBounds(bounds);
         }
         framePengaturan.setVisible(true);
-        dispose();
+        //sembunyikan (bukan dispose) agar instance tetap hidup dan bisa ditampilkan kembali
+        setVisible(false);
     }//GEN-LAST:event_btnSettingActionPerformed
 
     private void btnTransaksiMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnTransaksiMouseEntered

@@ -45,7 +45,10 @@ public final class PanelLaporan extends javax.swing.JPanel {
         panelLengkung(main);
 
         //load laporan sesuai bulan yang aktif saat ini
-        loadLaporan();   
+        loadLaporan(); 
+        
+        jYearChooser1.setFocusable(false);
+        jYearChooser1.setHorizontalAlignment((int) LEFT_ALIGNMENT);
     }
 
     void panelLengkung(JPanel p) {
@@ -62,7 +65,7 @@ public final class PanelLaporan extends javax.swing.JPanel {
     private String getPeriode() {
 
         //ambil tahun saat ini
-        int tahun = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+        int tahun = jYearChooser1.getYear();
 
         //ambil bulan dari komponen PeriodeBulan (0 = Januari)
         int bulan = PeriodeBulan.getMonth() + 1;
@@ -134,9 +137,6 @@ public final class PanelLaporan extends javax.swing.JPanel {
 
         //hitung laba bersih
         double labaBersih = totalPemasukan - totalPengeluaran;
-
-        //tampilkan label nama kartu pemasukan
-        lblpemasukkan.setText("Pemasukan");
 
         //tampilkan total pemasukan ke label
         lblTotalPemasukan.setText(FormatUang.format(totalPemasukan));
@@ -256,9 +256,12 @@ public final class PanelLaporan extends javax.swing.JPanel {
 
         hrader = new javax.swing.JPanel();
         lblLaporan = new javax.swing.JLabel();
+        btnUnduh = new javax.swing.JButton();
+        jPanel5 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         PeriodeBulan = new com.toedter.calendar.JMonthChooser();
-        btnUnduh = new javax.swing.JButton();
+        jPanel7 = new javax.swing.JPanel();
+        jYearChooser1 = new com.toedter.calendar.JYearChooser();
         jPanel1 = new javax.swing.JPanel();
         headerBawah = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
@@ -279,8 +282,6 @@ public final class PanelLaporan extends javax.swing.JPanel {
         main = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
         lblRincian = new javax.swing.JLabel();
-        jPanel4 = new javax.swing.JPanel();
-        btnhpsDetail = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblLaporan = new jtablecustom.JTableCustom();
@@ -300,8 +301,16 @@ public final class PanelLaporan extends javax.swing.JPanel {
         lblLaporan.setMinimumSize(new java.awt.Dimension(351, 75));
         lblLaporan.setPreferredSize(new java.awt.Dimension(351, 75));
 
+        btnUnduh.setBackground(new java.awt.Color(234, 88, 11));
+        btnUnduh.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 16)); // NOI18N
+        btnUnduh.setForeground(new java.awt.Color(255, 255, 255));
+        btnUnduh.setIcon(new javax.swing.ImageIcon(getClass().getResource("/posseblakratu/icon/btnUnduh.png"))); // NOI18N
+        btnUnduh.setText("Unduh Laporan");
+        btnUnduh.setBorderPainted(false);
+        btnUnduh.setIconTextGap(8);
+        btnUnduh.addActionListener(this::btnUnduhActionPerformed);
+
         jPanel3.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(231, 189, 187), 1, true));
-        jPanel3.setLayout(new java.awt.BorderLayout());
 
         PeriodeBulan.setDebugGraphicsOptions(javax.swing.DebugGraphics.NONE_OPTION);
         PeriodeBulan.setDoubleBuffered(false);
@@ -314,16 +323,44 @@ public final class PanelLaporan extends javax.swing.JPanel {
             }
         });
         PeriodeBulan.addPropertyChangeListener(this::PeriodeBulanPropertyChange);
-        jPanel3.add(PeriodeBulan, java.awt.BorderLayout.CENTER);
 
-        btnUnduh.setBackground(new java.awt.Color(234, 88, 11));
-        btnUnduh.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 16)); // NOI18N
-        btnUnduh.setForeground(new java.awt.Color(255, 255, 255));
-        btnUnduh.setIcon(new javax.swing.ImageIcon(getClass().getResource("/posseblakratu/icon/btnUnduh.png"))); // NOI18N
-        btnUnduh.setText("Unduh Laporan");
-        btnUnduh.setBorderPainted(false);
-        btnUnduh.setIconTextGap(8);
-        btnUnduh.addActionListener(this::btnUnduhActionPerformed);
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addComponent(PeriodeBulan, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(PeriodeBulan, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+        );
+
+        jPanel7.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(231, 189, 187), 1, true));
+        jPanel7.setLayout(new java.awt.CardLayout());
+
+        jYearChooser1.setFocusable(false);
+        jYearChooser1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        jYearChooser1.addPropertyChangeListener(this::jYearChooser1PropertyChange);
+        jPanel7.add(jYearChooser1, "card2");
+
+        javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
+        jPanel5.setLayout(jPanel5Layout);
+        jPanel5Layout.setHorizontalGroup(
+            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel5Layout.createSequentialGroup()
+                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(15, 15, 15)
+                .addComponent(jPanel7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+        jPanel5Layout.setVerticalGroup(
+            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel5Layout.createSequentialGroup()
+                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(jPanel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
 
         javax.swing.GroupLayout hraderLayout = new javax.swing.GroupLayout(hrader);
         hrader.setLayout(hraderLayout);
@@ -331,9 +368,9 @@ public final class PanelLaporan extends javax.swing.JPanel {
             hraderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(hraderLayout.createSequentialGroup()
                 .addComponent(lblLaporan, javax.swing.GroupLayout.PREFERRED_SIZE, 397, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 303, Short.MAX_VALUE)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(22, 22, 22)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 246, Short.MAX_VALUE)
+                .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
                 .addComponent(btnUnduh)
                 .addContainerGap())
         );
@@ -345,8 +382,8 @@ public final class PanelLaporan extends javax.swing.JPanel {
             .addGroup(hraderLayout.createSequentialGroup()
                 .addGap(10, 10, 10)
                 .addGroup(hraderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnUnduh, javax.swing.GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE))
+                    .addComponent(jPanel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnUnduh, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -497,21 +534,6 @@ public final class PanelLaporan extends javax.swing.JPanel {
         lblRincian.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 24)); // NOI18N
         lblRincian.setText("Rincian Transaksi");
         jPanel6.add(lblRincian, java.awt.BorderLayout.LINE_START);
-
-        jPanel4.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel4.setLayout(new java.awt.BorderLayout());
-
-        btnhpsDetail.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 16)); // NOI18N
-        btnhpsDetail.setForeground(new java.awt.Color(214, 4, 39));
-        btnhpsDetail.setIcon(new javax.swing.ImageIcon(getClass().getResource("/posseblakratu/icon/icon hapus.png"))); // NOI18N
-        btnhpsDetail.setText("Hapus Transaksi");
-        btnhpsDetail.setBorderPainted(false);
-        btnhpsDetail.setFocusable(false);
-        btnhpsDetail.setIconTextGap(8);
-        btnhpsDetail.addActionListener(this::btnhpsDetailActionPerformed);
-        jPanel4.add(btnhpsDetail, java.awt.BorderLayout.LINE_END);
-
-        jPanel6.add(jPanel4, java.awt.BorderLayout.CENTER);
 
         main.add(jPanel6, java.awt.BorderLayout.PAGE_START);
 
@@ -785,8 +807,28 @@ public final class PanelLaporan extends javax.swing.JPanel {
     }
 
 
-    private void btnUnduhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnduhActionPerformed
 
+    private void tblLaporanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblLaporanMouseClicked
+
+        //ambil indeks baris yang diklik
+        int baris = tblLaporan.rowAtPoint(evt.getPoint());
+
+        //jika baris valid simpan id dan tipe baris yang dipilih
+        if (baris >= 0) {
+
+            //menandai baris agar ikut terpilih
+            tblLaporan.setRowSelectionInterval(baris, baris);
+
+            //ambil nilai kolom no referensi sebagai id transaksi (kolom 0)
+            selectedIdTransaksi = tblLaporan.getValueAt(baris, 0).toString();
+
+            //ambil nilai kolom tipe untuk membedakan pemasukan dan pengeluaran (kolom 3)
+            selectedTipe = tblLaporan.getValueAt(baris, 3).toString();
+
+        }
+    }//GEN-LAST:event_tblLaporanMouseClicked
+
+    private void btnUnduhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnduhActionPerformed
         //ambil bulan dan tahun yang sedang aktif di komponen PeriodeBulan
         int bulan = PeriodeBulan.getMonth() + 1;
         int tahun = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
@@ -837,138 +879,29 @@ public final class PanelLaporan extends javax.swing.JPanel {
 
     }//GEN-LAST:event_btnUnduhActionPerformed
 
-    private void PeriodeBulanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_PeriodeBulanMouseClicked
-
-
-    }//GEN-LAST:event_PeriodeBulanMouseClicked
-
     private void PeriodeBulanHierarchyChanged(java.awt.event.HierarchyEvent evt) {//GEN-FIRST:event_PeriodeBulanHierarchyChanged
 
     }//GEN-LAST:event_PeriodeBulanHierarchyChanged
+
+    private void PeriodeBulanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_PeriodeBulanMouseClicked
+
+    }//GEN-LAST:event_PeriodeBulanMouseClicked
 
     private void PeriodeBulanPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_PeriodeBulanPropertyChange
         // TODO add your handling code here:
         loadLaporan();
     }//GEN-LAST:event_PeriodeBulanPropertyChange
 
-
-    private void btnhpsDetailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnhpsDetailActionPerformed
-
-        if ("Pemasukan".equals(selectedTipe)) {
-            //menampilkan dialog konfirmasi sebelum menghapus data
-            int konfirmasi = JOptionPane.showConfirmDialog(
-                    null,
-                    "Yakin ingin menghapus transaksi pemasukan ini?",
-                    "Konfirmasi",
-                    JOptionPane.YES_NO_OPTION);
-
-            //jika pengguna memilih selain tombol "Yes", proses dibatalkan
-            if (konfirmasi != JOptionPane.YES_OPTION) {
-                return;
-            }
-
-            //query SQL untuk menghapus data pengguna berdasarkan ID
-            String sql = "DELETE FROM transaksi  WHERE id_transaksi=?";
-
-            try {
-
-                //membuat koneksi ke database
-                Connection conn = Koneksi.konek();
-
-                //menyiapkan query SQL
-                PreparedStatement ps = conn.prepareStatement(sql);
-
-                //mengisi parameter query dengan ID pengguna yang akan dihapus
-                ps.setString(1, selectedIdTransaksi);
-
-                //menjalankan perintah DELETE
-                ps.execute();
-
-                //menampilkan pesan bahwa data berhasil dihapus
-                JOptionPane.showMessageDialog(null, "Data berhasil dihapus!");
-
-                //menangkap error yang terjadi saat menjalankan operasi database
-            } catch (SQLException e) {
-
-                //menampilkan pesan bahwa proses penghapusan data gagal
-                JOptionPane.showMessageDialog(null, "Data gagal dihapus!" + e.getMessage());
-
-            }
-
-            loadLaporan();
-
-        } else {
-            //menampilkan dialog konfirmasi sebelum menghapus data
-            int konfirmasi = JOptionPane.showConfirmDialog(
-                    null,
-                    "Yakin ingin menghapus transaksi pengeluaran ini?",
-                    "Konfirmasi",
-                    JOptionPane.YES_NO_OPTION);
-
-            //jika pengguna memilih selain tombol "Yes", proses dibatalkan
-            if (konfirmasi != JOptionPane.YES_OPTION) {
-                return;
-            }
-
-            //query SQL untuk menghapus data pengguna berdasarkan ID
-            String sql = "DELETE FROM pengeluaran WHERE id_pengeluaran=?";
-
-            try {
-
-                //membuat koneksi ke database
-                Connection conn = Koneksi.konek();
-
-                //menyiapkan query SQL
-                PreparedStatement ps = conn.prepareStatement(sql);
-
-                //mengisi parameter query dengan ID yang akan dihapus
-                ps.setString(1, selectedIdTransaksi);
-
-                //menjalankan perintah DELETE
-                ps.execute();
-
-                //menampilkan pesan bahwa data berhasil dihapus
-                JOptionPane.showMessageDialog(null, "Data berhasil dihapus!");
-
-                //menangkap error yang terjadi saat menjalankan operasi database
-            } catch (SQLException e) {
-
-                //menampilkan pesan bahwa proses penghapusan data gagal
-                JOptionPane.showMessageDialog(null, "Data gagal dihapus!" + e.getMessage());
-
-            }
-
-            loadLaporan();
-        }
-
-    }//GEN-LAST:event_btnhpsDetailActionPerformed
-
-    private void tblLaporanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblLaporanMouseClicked
-
-        //ambil indeks baris yang diklik
-        int baris = tblLaporan.rowAtPoint(evt.getPoint());
-
-        //jika baris valid simpan id dan tipe baris yang dipilih
-        if (baris >= 0) {
-
-            //menandai baris agar ikut terpilih
-            tblLaporan.setRowSelectionInterval(baris, baris);
-
-            //ambil nilai kolom no referensi sebagai id transaksi (kolom 0)
-            selectedIdTransaksi = tblLaporan.getValueAt(baris, 0).toString();
-
-            //ambil nilai kolom tipe untuk membedakan pemasukan dan pengeluaran (kolom 3)
-            selectedTipe = tblLaporan.getValueAt(baris, 3).toString();
-
-        }
-    }//GEN-LAST:event_tblLaporanMouseClicked
+    private void jYearChooser1PropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_jYearChooser1PropertyChange
+        // TODO add your handling code here:
+        loadLaporan();
+    }//GEN-LAST:event_jYearChooser1PropertyChange
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel Jlabel;
     private com.toedter.calendar.JMonthChooser PeriodeBulan;
     private javax.swing.JButton btnUnduh;
-    private javax.swing.JButton btnhpsDetail;
     private javax.swing.JPanel headerBawah;
     private javax.swing.JPanel hrader;
     private javax.swing.JLabel jLabel11;
@@ -982,10 +915,12 @@ public final class PanelLaporan extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel15;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
+    private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
+    private com.toedter.calendar.JYearChooser jYearChooser1;
     private javax.swing.JLabel lblLaba;
     private javax.swing.JLabel lblLabaBersih;
     private javax.swing.JLabel lblLaporan;

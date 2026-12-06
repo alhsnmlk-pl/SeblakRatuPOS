@@ -145,8 +145,27 @@ public class cardKeranjang extends javax.swing.JPanel {
         //memeriksa apakah menu memiliki level pedas
         if (level != -1) {
 
-            //menambahkan level pedas
+            //mulai dengan nomor level
             detail = "Lvl " + level;
+
+            //tambahkan keterangan harga level jika ada (bukan nol)
+            if (hargaLevel > 0) {
+
+                //format harga ke singkatan ribuan, contoh: 1000 → "+1k", 2500 → "+2.5k"
+                long hargaLong = (long) hargaLevel;
+                String keterangan;
+
+                if (hargaLong % 1000 == 0) {
+                    //jika habis dibagi 1000, tampilkan tanpa desimal: "+2k"
+                    keterangan = "+" + (hargaLong / 1000) + "k";
+                } else {
+                    //jika tidak habis, tampilkan satu desimal: "+2.5k"
+                    keterangan = "+" + String.format("%.1f", hargaLevel / 1000) + "k";
+                }
+
+                detail += " (" + keterangan + ")";
+
+            }
 
         }
 

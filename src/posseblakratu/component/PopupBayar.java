@@ -20,6 +20,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import posseblakratu.view.FrameLogin;
+import posseblakratu.view.FrameMain;
 import posseblakratu.view.PanelTransaksi;
 
 /**
@@ -54,6 +55,9 @@ public final class PopupBayar extends javax.swing.JDialog {
 
     //menyimpan object PanelTransaksi
     private PanelTransaksi panelTransaksi;
+
+    //menyimpan referensi FrameMain untuk kontrol overlay
+    private FrameMain frameMain;
 
     /**
      * Creates new form
@@ -203,6 +207,12 @@ public final class PopupBayar extends javax.swing.JDialog {
         //menyimpan object panel transaksi
         this.panelTransaksi = panelTransaksi;
 
+    }
+
+    //MENERIMA REFERENSI FRAME MAIN
+    //dibutuhkan untuk menampilkan dan menyembunyikan overlay saat struk dibuka
+    public void setFrameMain(FrameMain frameMain) {
+        this.frameMain = frameMain;
     }
 
     //USER MEMILIH METODE PEMBAYARAN
@@ -965,8 +975,13 @@ public final class PopupBayar extends javax.swing.JDialog {
         //tutup popup bayar
         dispose();
 
-        //tampilkan pratinjau struk
+        //tampilkan pratinjau struk (modal — blokir sampai struk ditutup)
         struk.setVisible(true);
+
+        //setelah struk ditutup, sembunyikan overlay
+        if (frameMain != null) {
+            frameMain.getOverlay().sembunyikan();
+        }
 
         //reset keranjang di panel transaksi setelah transaksi selesai
         panelTransaksi.resetTransaksi();

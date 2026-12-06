@@ -90,6 +90,7 @@ public final class PanelTransaksi extends javax.swing.JPanel {
         panelLengkung(containerDaftarMenu);
         panelLengkung(containerKostumisasi);
         panelLengkung(containerKeranjang1);
+        panelLengkung(jPanel18);
 
         //menerapkan styling default pada semua button level pedas
         buttonLvl(btnLvl0);
@@ -107,6 +108,7 @@ public final class PanelTransaksi extends javax.swing.JPanel {
         //load semua menu dan topping saat pertama kali panel dibuka
         loadMenu("Semua");
         loadTopping();
+        loadNamaLevel();
 
     }
 
@@ -592,9 +594,9 @@ public final class PanelTransaksi extends javax.swing.JPanel {
 
         //generate id transaksi baru
         idTransaksi = generateIdTransaksi();
-
-        //menampilkan id transaksi di atas keranjang
+        
         lblNoTransaksi.setText(idTransaksi);
+
 
     }
 
@@ -646,6 +648,90 @@ public final class PanelTransaksi extends javax.swing.JPanel {
 
         //mengembalikan id transaksi
         return idTransaksi;
+
+    }
+
+    //method untuk memuat nama level dari database ke teks tombol btnLvl0 - btnLvl5
+    void loadNamaLevel() {
+
+        //query untuk mengambil semua level pedas diurutkan berdasarkan id_level
+        String sql = "SELECT id_level, nama_level FROM level_pedas ORDER BY id_level";
+
+        //array tombol level agar bisa diakses dengan index
+        javax.swing.JToggleButton[] tombolLevel = {
+            btnLvl0, btnLvl1, btnLvl2, btnLvl3, btnLvl4, btnLvl5
+        };
+
+        try {
+            //buka koneksi ke database
+            Connection conn = Koneksi.konek();
+
+            //siapkan statement
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            //jalankan query
+            ResultSet rs = ps.executeQuery();
+
+            //iterasi setiap baris hasil query
+            while (rs.next()) {
+
+                //ambil nomor level (0-5) sebagai index array
+                int idLevel = rs.getInt("id_level");
+
+                //ambil nama level dari database
+                String namaLevel = rs.getString("nama_level");
+
+                //pastikan index valid (0-5)
+                if (idLevel >= 0 && idLevel < tombolLevel.length) {
+
+                    //update teks tombol dengan format "0 - Ratu Takut Pedas"
+                    tombolLevel[idLevel].setText(idLevel + " - " + namaLevel);
+
+                }
+
+            }
+
+            rs.close();
+            ps.close();
+
+        } catch (SQLException e) {
+            //tampilkan pesan jika gagal mengambil nama level
+            JOptionPane.showMessageDialog(null, "Gagal mengambil data level pedas!");
+        }
+
+    }
+
+    //method untuk mengambil harga level dari database berdasarkan nomor level
+    private double getHargaLevel(int level) {
+
+        //query untuk mengambil harga level berdasarkan id_level
+        String sql = "SELECT harga FROM level_pedas WHERE id_level = ?";
+
+        try {
+            //buka koneksi ke database
+            Connection conn = Koneksi.konek();
+
+            //siapkan statement
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            //isi parameter id_level dengan nomor level yang dipilih
+            ps.setInt(1, level);
+
+            //jalankan query
+            ResultSet rs = ps.executeQuery();
+
+            //jika data ditemukan, kembalikan harganya
+            if (rs.next()) {
+                return rs.getDouble("harga");
+            }
+
+        } catch (SQLException e) {
+            //tampilkan pesan jika gagal mengambil harga level
+            JOptionPane.showMessageDialog(null, "Gagal mengambil harga level pedas!");
+        }
+
+        //kembalikan 0 jika data tidak ditemukan atau terjadi error
+        return 0;
 
     }
 
@@ -933,7 +1019,7 @@ public final class PanelTransaksi extends javax.swing.JPanel {
 
         buttonGroupLvl.add(btnLvl0);
         btnLvl0.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 13)); // NOI18N
-        btnLvl0.setText("0 - Ratu Takut");
+        btnLvl0.setText("0 - Ratu Takut Pedas");
         btnLvl0.setContentAreaFilled(false);
         btnLvl0.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnLvl0.addItemListener(this::btnLvl0ItemStateChanged);
@@ -965,7 +1051,7 @@ public final class PanelTransaksi extends javax.swing.JPanel {
 
         buttonGroupLvl.add(btnLvl4);
         btnLvl4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 13)); // NOI18N
-        btnLvl4.setText("4 - Ratu Marah  +1k");
+        btnLvl4.setText("4 - Ratu Marah");
         btnLvl4.setContentAreaFilled(false);
         btnLvl4.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnLvl4.addItemListener(this::btnLvl4ItemStateChanged);
@@ -973,7 +1059,7 @@ public final class PanelTransaksi extends javax.swing.JPanel {
 
         buttonGroupLvl.add(btnLvl5);
         btnLvl5.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 13)); // NOI18N
-        btnLvl5.setText("5 - Ratu Ngamuk +2k");
+        btnLvl5.setText("5 - Ratu Ngamuk");
         btnLvl5.setContentAreaFilled(false);
         btnLvl5.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnLvl5.addItemListener(this::btnLvl5ItemStateChanged);
@@ -1218,13 +1304,13 @@ public final class PanelTransaksi extends javax.swing.JPanel {
         jPanel18.setBackground(new java.awt.Color(187, 26, 26));
         jPanel18.setBorder(javax.swing.BorderFactory.createCompoundBorder(null, new javax.swing.border.LineBorder(new java.awt.Color(255, 255, 255), 3, true)));
         jPanel18.setPreferredSize(new java.awt.Dimension(80, 23));
-        jPanel18.setLayout(new java.awt.BorderLayout());
+        jPanel18.setLayout(new java.awt.CardLayout());
 
-        lblNoTransaksi.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 10)); // NOI18N
+        lblNoTransaksi.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 12)); // NOI18N
         lblNoTransaksi.setForeground(new java.awt.Color(255, 255, 255));
         lblNoTransaksi.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblNoTransaksi.setText(" ");
-        jPanel18.add(lblNoTransaksi, java.awt.BorderLayout.CENTER);
+        lblNoTransaksi.setText("INV-20260801-0000");
+        jPanel18.add(lblNoTransaksi, "card2");
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
@@ -1232,9 +1318,9 @@ public final class PanelTransaksi extends javax.swing.JPanel {
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel10Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(jPanel18, javax.swing.GroupLayout.DEFAULT_SIZE, 136, Short.MAX_VALUE)
+                .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(16, 16, 16))
         );
         jPanel10Layout.setVerticalGroup(
@@ -1242,8 +1328,8 @@ public final class PanelTransaksi extends javax.swing.JPanel {
             .addGroup(jPanel10Layout.createSequentialGroup()
                 .addGap(15, 15, 15)
                 .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel18, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, 32, Short.MAX_VALUE))
+                    .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, 32, Short.MAX_VALUE)
+                    .addComponent(jPanel18, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(15, 15, 15))
         );
 
@@ -1441,8 +1527,16 @@ public final class PanelTransaksi extends javax.swing.JPanel {
             return;
         }
 
+        //ambil referensi FrameMain sebagai parent window
+        java.awt.Frame parentFrame = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+
+        //tampilkan overlay gelap jika parent adalah FrameMain
+        if (parentFrame instanceof FrameMain frameMain) {
+            frameMain.getOverlay().tampilkan();
+        }
+
         //buat objek popup bayar
-        PopupBayar bayar = new PopupBayar((java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this), true);
+        PopupBayar bayar = new PopupBayar(parentFrame, true);
 
         //kirim data subtotal, diskon, dan total ke popup
         bayar.setPembayaran(subtotal, diskon, total);
@@ -1456,8 +1550,18 @@ public final class PanelTransaksi extends javax.swing.JPanel {
         //kirim id transaksi yang sudah di-generate ke popup
         bayar.setIdTransaksi(idTransaksi);
 
-        //tampilkan popup bayar
+        //kirim referensi FrameMain agar popup bisa kontrol overlay saat struk muncul
+        if (parentFrame instanceof FrameMain frameMain) {
+            bayar.setFrameMain(frameMain);
+        }
+
+        //tampilkan popup bayar (modal — akan blokir sampai popup ditutup)
         bayar.setVisible(true);
+
+        //sembunyikan overlay setelah popup ditutup
+        if (parentFrame instanceof FrameMain frameMain) {
+            frameMain.getOverlay().sembunyikan();
+        }
     }//GEN-LAST:event_btnBayarActionPerformed
 
     private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
@@ -1497,13 +1601,8 @@ public final class PanelTransaksi extends javax.swing.JPanel {
             }
         }
 
-        //hitung biaya tambahan level pedas (level 4 = Rp1.000, level 5 = Rp2.000)
-        double hargaLevel = 0;
-        if (levelPedas == 4) {
-            hargaLevel = 1000;
-        } else if (levelPedas == 5) {
-            hargaLevel = 2000;
-        }
+        //ambil harga level dari database berdasarkan level yang dipilih
+        double hargaLevel = getHargaLevel(levelPedas);
 
         //isi data ke card keranjang
         card.setData(

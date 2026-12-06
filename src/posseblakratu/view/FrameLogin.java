@@ -20,6 +20,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.awt.Image;
+import java.awt.Toolkit;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import java.util.prefs.Preferences;
@@ -135,6 +136,9 @@ public final class FrameLogin extends javax.swing.JFrame {
 
         //memanggil method untuk menampilkan logo toko dari database
         loadLogin();
+        
+        FlatSVGIcon svg = new FlatSVGIcon("posseblakratu/icon/logopos.svg");
+        setIconImage(svg.getImage());
     }
 
     //method untuk mengatur style panel agar terlihat melengkung
@@ -253,6 +257,7 @@ public final class FrameLogin extends javax.swing.JFrame {
         tDetail = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("POS System");
 
         mainPanel.setBackground(new java.awt.Color(252, 249, 255));
         mainPanel.setMinimumSize(new java.awt.Dimension(1280, 720));
