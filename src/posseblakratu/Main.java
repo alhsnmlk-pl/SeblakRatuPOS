@@ -7,6 +7,8 @@ package posseblakratu;
 import com.formdev.flatlaf.FlatLightLaf;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import posseblakratu.config.DatabaseManager;
+import posseblakratu.config.FontManager;
 import posseblakratu.view.FrameLogin;
 import posseblakratu.view.FrameMain;
 
@@ -20,6 +22,17 @@ public class Main {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
+
+        //start MariaDB portable sebelum apapun
+        DatabaseManager.start();
+
+        //register font Plus Jakarta Sans dari classpath agar tersedia di semua laptop
+        FontManager.registerAll();
+
+        //daftarkan shutdown hook agar MariaDB ikut stop saat aplikasi ditutup
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            DatabaseManager.stop();
+        }));
 
         try {
             UIManager.put("ComboBox.selectionBackground", new java.awt.Color(252, 232, 230)); //mengatur warna selection background di combo box

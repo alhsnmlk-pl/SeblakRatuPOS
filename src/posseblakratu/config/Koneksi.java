@@ -24,7 +24,7 @@ public class Koneksi {
 
         try {
             //url koneksi ke database
-            String url = "jdbc:mysql://localhost:3306/pos_ratu_seblak";
+            String url = "jdbc:mysql://localhost:3307/pos_ratu_seblak";
 
             //username database
             String user = "root";

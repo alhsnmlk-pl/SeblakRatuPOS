@@ -161,6 +161,31 @@ public final class FrameLogin extends javax.swing.JFrame {
     }
 
 
+    //method untuk load gambar logo — dari path file jika ada, fallback ke asset default
+    private ImageIcon loadLogo(String path, int w, int h) {
+        Image img = null;
+
+        //coba load dari path absolut yang tersimpan di database
+        if (path != null && !path.isEmpty()) {
+            java.io.File f = new java.io.File(path);
+            if (f.exists()) {
+                img = new ImageIcon(path).getImage();
+            }
+        }
+
+        //fallback ke logo default di classpath jika path tidak valid
+        if (img == null) {
+            java.net.URL url = getClass().getResource("/posseblakratu/asset/logo_default.png");
+            if (url != null) {
+                img = new ImageIcon(url).getImage();
+            }
+        }
+
+        if (img == null) return null;
+
+        return new ImageIcon(img.getScaledInstance(w, h, Image.SCALE_SMOOTH));
+    }
+
     //membuat method load login untuk menampilkan logo dan nama toko dari database
     void loadLogin() {
 
@@ -186,32 +211,14 @@ public final class FrameLogin extends javax.swing.JFrame {
                 //mengambil path logo dari database
                 String logo = rs.getString("logo_toko");
 
-                //jika path logo tidak kosong, tampilkan gambar ke label logo
-                if (logo != null && !logo.isEmpty()) {
+                //mengambil ukuran dari icon default yang sudah terpasang di label
+                int w = lblLogo.getIcon() != null ? lblLogo.getIcon().getIconWidth() : 150;
+                int h = lblLogo.getIcon() != null ? lblLogo.getIcon().getIconHeight() : 150;
 
-                    //membuat ImageIcon dari path logo
-                    ImageIcon icon = new ImageIcon(logo);
-
-                    //mengambil ukuran dari icon default yang sudah terpasang di label
-                    int w = lblLogo.getIcon() != null ? lblLogo.getIcon().getIconWidth() : 150;
-                    int h = lblLogo.getIcon() != null ? lblLogo.getIcon().getIconHeight() : 150;
-
-                    //mengubah ukuran gambar agar sesuai dengan label lblLogo
-                    Image image = icon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
-
-                    //menghapus teks pada label logo
-                    lblLogo.setText("");
-
-                    //menampilkan gambar logo ke dalam label lblLogo
-                    lblLogo.setIcon(new ImageIcon(image));
-
-                } else {
-
-                    //jika tidak ada logo, tampilkan teks default dan hapus icon
-                    lblLogo.setText("Logo Tidak Ada");
-                    lblLogo.setIcon(null);
-
-                }
+                //tampilkan logo dari path database, fallback ke logo default jika tidak ada
+                ImageIcon logoIcon = loadLogo(logo, w, h);
+                lblLogo.setText("");
+                lblLogo.setIcon(logoIcon);
             }
 
         } catch (SQLException sQLException) {

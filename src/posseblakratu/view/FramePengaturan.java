@@ -5,12 +5,12 @@
 package posseblakratu.view;
 
 import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
 import java.awt.HeadlessException;
 import java.awt.Image;
 import java.awt.Insets;
-import java.awt.Toolkit;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -98,7 +98,8 @@ public final class FramePengaturan extends javax.swing.JFrame {
 
         loadLevel();
         
-        setIconImage(Toolkit.getDefaultToolkit().getImage(getClass().getResource("/posseblakratu/icon/logopos.ico")));
+        FlatSVGIcon svg = new FlatSVGIcon("posseblakratu/icon/logopos.svg");
+        setIconImage(svg.getImage());
     }
 
     void panelLengkung1(JPanel p) {
@@ -159,32 +160,28 @@ public final class FramePengaturan extends javax.swing.JFrame {
                 tPathFoto.setText(logoPath);
 
                 //jika path logo tidak kosong, tampilkan gambar ke label logo
+                Image logoImg = null;
+
                 if (logoPath != null && !logoPath.isEmpty()) {
-
-                    //membuat objek file untuk mengecek keberadaan file logo
                     File f = new File(logoPath);
-
-                    //jika file logo ditemukan di lokasi tersebut
                     if (f.exists()) {
-
-                        //membuat ImageIcon dari path logo
-                        ImageIcon icon = new ImageIcon(logoPath);
-
-                        //mengubah ukuran gambar agar sesuai dengan label logo
-                        Image img = icon.getImage().getScaledInstance(
-                                logo.getWidth(),
-                                logo.getHeight(),
-                                Image.SCALE_SMOOTH
-                        );
-
-                        //menghapus teks pada label logo
-                        logo.setText("");
-
-                        //menampilkan gambar logo ke dalam label
-                        logo.setIcon(new ImageIcon(img));
+                        logoImg = new ImageIcon(logoPath).getImage();
                     }
                 }
-            }
+
+                //fallback ke logo default jika path tidak valid
+                if (logoImg == null) {
+                    java.net.URL url = getClass().getResource("/posseblakratu/asset/logo_default.png");
+                    if (url != null) logoImg = new ImageIcon(url).getImage();
+                }
+
+                if (logoImg != null) {
+                    logo.setText("");
+                    logo.setIcon(new ImageIcon(logoImg.getScaledInstance(
+                            logo.getWidth() > 0 ? logo.getWidth() : 150,
+                            logo.getHeight() > 0 ? logo.getHeight() : 150,
+                            Image.SCALE_SMOOTH)));
+                }            }
 
         } catch (SQLException sQLException) {
             //menampilkan pesan error jika gagal mengambil data
@@ -1396,12 +1393,17 @@ public final class FramePengaturan extends javax.swing.JFrame {
                     }
 
                     //menentukan folder tujuan untuk menyimpan logo
-                    String destinationFolderPath = "src/logo/";
+                    //menggunakan folder AppData agar path tetap valid setelah di-bundle dengan jpackage
+                    String appDataPath = System.getenv("APPDATA");
+                    if (appDataPath == null || appDataPath.isEmpty()) {
+                        appDataPath = System.getProperty("user.home");
+                    }
+                    String destinationFolderPath = appDataPath + File.separator + "SeblakPOSSystem" + File.separator + "logo" + File.separator;
                     File destinationFolder = new File(destinationFolderPath);
 
-                    //jika folder tujuan belum ada, buat folder tersebut
+                    //jika folder tujuan belum ada, buat folder tersebut (termasuk parent)
                     if (!destinationFolder.exists()) {
-                        destinationFolder.mkdir();
+                        destinationFolder.mkdirs();
                     }
 
                     //mengambil ekstensi file (contoh: jpg, png, dll)

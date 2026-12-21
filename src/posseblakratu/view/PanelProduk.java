@@ -1094,13 +1094,13 @@ public final class PanelProduk extends javax.swing.JPanel {
         tNamaProduk.setText(namaProduk);
         //tampilkan pilihan kategori produk di combo box cKategoriProduk
         cKategoriProduk.setSelectedItem(kategoriProduk);
-        //strip format "Rp. " dan titik pemisah sebelum ditampilkan ke field input angka
-        tHargaProduk.setText(hargaProduk.replace("Rp. ", "").replace(".", ""));
+        //strip format "Rp. " dan titik/koma pemisah sebelum ditampilkan ke field input angka
+        tHargaProduk.setText(hargaProduk.replace("Rp. ", "").replace(".", "").replace(",", ""));
         //tampilkan status produk; bernilai true jika tersedia
         btnStatusProduk.setSelected(statusProduk.equals("Tersedia"));
 
         //query SQL untuk mengambil id_produk dan deskripsi berdasarkan nama produk
-        String sql = "SELECT id_produk, deskripsi FROM produk WHERE nama_produk = ?";
+        String sql = "SELECT id_produk, deskripsi FROM produk WHERE nama_produk = ? AND status != 'Dihapus'";
 
         try {
             //buka koneksi ke database

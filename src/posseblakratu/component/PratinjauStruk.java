@@ -176,26 +176,25 @@ public final class PratinjauStruk extends javax.swing.JDialog {
                 String logo = rs.getString("logo_toko");
 
                 //jika path logo tidak kosong, tampilkan gambar ke label logo struk
+                Image logoImg = null;
+
                 if (logo != null && !logo.isEmpty()) {
+                    java.io.File f = new java.io.File(logo);
+                    if (f.exists()) {
+                        logoImg = new ImageIcon(logo).getImage();
+                    }
+                }
 
-                    //buat ImageIcon dari path logo
-                    ImageIcon icon = new ImageIcon(logo);
+                //fallback ke logo default jika path tidak valid
+                if (logoImg == null) {
+                    java.net.URL url = getClass().getResource("/posseblakratu/asset/logo_default.png");
+                    if (url != null) logoImg = new ImageIcon(url).getImage();
+                }
 
-                    //ubah ukuran gambar agar sesuai dengan label logo struk
-                    Image image = icon.getImage().getScaledInstance(
-                            97,
-                            97,
-                            Image.SCALE_SMOOTH
-                    );
-
-                    //tampilkan gambar logo ke dalam label struk
-                    jLabel3.setIcon(new ImageIcon(image));
-
+                if (logoImg != null) {
+                    jLabel3.setIcon(new ImageIcon(logoImg.getScaledInstance(97, 97, Image.SCALE_SMOOTH)));
                 } else {
-
-                    //jika tidak ada logo, hapus icon dan biarkan label kosong
                     jLabel3.setIcon(null);
-
                 }
 
                 rs.close();

@@ -742,7 +742,7 @@ public final class PanelDiskon extends javax.swing.JPanel {
         String statusDiskon = tblDiskon.getValueAt(baris, 3).toString();
 
         //query ke database untuk mengambil id_diskon berdasarkan nama diskon
-        String sql = "SELECT id_diskon FROM diskon WHERE nama_diskon = ?";
+        String sql = "SELECT id_diskon FROM diskon WHERE nama_diskon = ? AND status != 'Dihapus'";
 
         try {
             //buka koneksi ke database

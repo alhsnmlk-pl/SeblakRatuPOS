@@ -588,7 +588,7 @@ public class PanelStok extends javax.swing.JPanel {
         String satuanStok = tblStok.getValueAt(baris, 3).toString();
 
         //query ke database untuk mengambil id_stok berdasarkan nama stok dan id pengguna
-        String sql = "SELECT id_stok FROM stok_bahan WHERE nama_stok = ? AND id_pengguna = ?";
+        String sql = "SELECT id_stok, harga_satuan FROM stok_bahan WHERE nama_stok = ? AND id_pengguna = ? AND status != 'Dihapus'";
 
         try {
             //buka koneksi ke database
@@ -631,8 +631,8 @@ public class PanelStok extends javax.swing.JPanel {
         tJmlStok.setText(jumlahStok);
         tSatuanStok.setText(satuanStok);
 
-        //strip format "Rp. " dan titik pemisah sebelum ditampilkan ke field input angka
-        tHargaStok.setText(hargaStok.replace("Rp. ", "").replace(".", ""));
+        //strip format "Rp. " dan titik/koma pemisah sebelum ditampilkan ke field input angka
+        tHargaStok.setText(hargaStok.replace("Rp. ", "").replace(".", "").replace(",", ""));
     }//GEN-LAST:event_tblStokMouseClicked
 
     private void btnBatalStokActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalStokActionPerformed
@@ -889,7 +889,7 @@ public class PanelStok extends javax.swing.JPanel {
         }
 
         //query SQL untuk menghapus data stok berdasarkan id_stok
-        String sql = "DELETE FROM stok_bahan WHERE id_stok=?";
+        String sql = "UPDATE stok_bahan SET status = 'Dihapus' WHERE id_stok=?";
 
         try {
             //buka koneksi ke database

@@ -642,7 +642,7 @@ public class PanelPengguna extends javax.swing.JPanel {
         String username = tblPengguna.getValueAt(baris, 0).toString();
 
         //Query untuk mengambil seluruh data pengguna berdasarkan username
-        String sql = "SELECT * FROM pengguna WHERE username=?";
+        String sql = "SELECT * FROM pengguna WHERE username=? AND status != 'Dihapus'";
 
         try {
 

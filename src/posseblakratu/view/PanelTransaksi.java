@@ -595,7 +595,9 @@ public final class PanelTransaksi extends javax.swing.JPanel {
         //generate id transaksi baru
         idTransaksi = generateIdTransaksi();
         
-        lblNoTransaksi.setText(idTransaksi);
+        String tampil = "INV-" + idTransaksi.substring(idTransaksi.lastIndexOf("-") + 1);
+
+        lblNoTransaksi.setText(tampil);
 
 
     }
@@ -1309,7 +1311,7 @@ public final class PanelTransaksi extends javax.swing.JPanel {
         lblNoTransaksi.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 12)); // NOI18N
         lblNoTransaksi.setForeground(new java.awt.Color(255, 255, 255));
         lblNoTransaksi.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblNoTransaksi.setText("INV-20260801-0000");
+        lblNoTransaksi.setText("INV-0000");
         jPanel18.add(lblNoTransaksi, "card2");
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
@@ -1319,8 +1321,8 @@ public final class PanelTransaksi extends javax.swing.JPanel {
             .addGroup(jPanel10Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 98, Short.MAX_VALUE)
+                .addComponent(jPanel18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(16, 16, 16))
         );
         jPanel10Layout.setVerticalGroup(
